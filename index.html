@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRACHARUK BULLET BOX</title>
+    <!-- เพิ่มเว็บ Favicon ด้วยโลโก้ตำรวจประชารักษ์เพื่อความพรีเมียม -->
+    <link rel="icon" type="image/png" href="https://img1.pic.in.th/images/-11db3794d8a15ef54e.png">
+    <!-- Tailwind CSS Standard CDN for maximum stability -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- PapaParse for Bulletproof CSV Import -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Kanit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #0c1125 0%, #050711 100%);
+            overflow-x: hidden;
+        }
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* แอนิเมชันแสงนีออนกระพริบ */
+        @keyframes neon-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 87, 34, 0.2), 0 0 20px rgba(255, 87, 34, 0.1); }
+            50% { box-shadow: 0 0 20px rgba(255, 87, 34, 0.5), 0 0 35px rgba(255, 87, 34, 0.2); }
+        }
+        .premium-glow {
+            animation: neon-glow 3s infinite;
+        }
+        .card-perspective {
+            perspective: 1000px;
+        }
+        /* วินเนอร์เอฟเฟกต์กระพริบ */
+        @keyframes win-pulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.05); filter: brightness(1.3); }
+        }
+        .win-highlight {
+            animation: win-pulse 1s infinite ease-in-out;
+            border-color: #ff5722 !important;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex flex-col justify-between selection:bg-[#ff5722] selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="bg-[#080c18]/90 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 py-3">
+                <!-- Left: Brand Info -->
+                <div class="flex items-center gap-4 shrink-0">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-gradient-to-r from-[#ff5722] to-[#ff9800] rounded-full blur-md opacity-45 group-hover:opacity-75 transition duration-500"></div>
+                        <img src="https://img1.pic.in.th/images/PRPD_police.png" alt="PRPD Logo" class="relative h-12 w-12 rounded-full object-contain transition-transform duration-300 group-hover:scale-105" onerror="this.onerror=null; this.src='https://via.placeholder.com/200x50?text=PRPD';">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-400 font-orbitron">PRACHARUK</span>
+                            <span class="bg-[#ff5722] text-white text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-widest">POLICE</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest hidden sm:block">Tactical Gacha & Logistics System</p>
+                    </div>
+                </div>
+                
+                <!-- Right: Nav Menu + Settings (มินิมอลเต็มรูปแบบ) -->
+                <div class="flex items-center gap-4">
+                    <!-- เมนูนำทางแบบ Multi-tab -->
+                    <div class="flex items-center gap-2 bg-[#050711]/60 p-1.5 rounded-xl border border-slate-800/60">
+                        <button id="nav-home" onclick="navigate('home')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 bg-[#ff5722] text-white shadow-lg shadow-[#ff5722]/10">
+                            <i class="fa-solid fa-house"></i> <span class="hidden md:inline">หน้าแรก</span>
+                        </button>
+                        <button id="nav-gacha" onclick="navigate('gacha')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/40">
+                            <i class="fa-solid fa-crosshairs"></i> <span class="hidden md:inline">หมุนวงล้อ</span>
+                        </button>
+                        <button onclick="manageItemsDialog()" class="px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 text-purple-400 hover:text-white hover:bg-purple-950/40 border border-purple-900/30 mr-1">
+                            <i class="fa-solid fa-cubes-stacked text-purple-400 animate-pulse"></i> <span class="hidden md:inline">รายการไอเทม</span>
+                        </button>
+                        <button onclick="showSettingsDialog()" class="px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 text-amber-400 hover:text-white hover:bg-amber-955/40 border border-amber-900/30">
+                            <i class="fa-solid fa-gear text-amber-400 animate-spin-slow"></i> <span>ตั้งค่า</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="w-full max-w-7xl mx-auto p-4 md:p-8 flex-1 flex flex-col justify-center">
+        
+        <!-- PAGE 1: หน้าหลัก (Welcome Dashboard & Info) -->
+        <div id="view-home" class="space-y-8 animate-fade-in py-10 flex items-center justify-center min-h-[60vh]">
+            <!-- Hero Banner: Minimal Center Card Layout (like Mockup) -->
+            <div class="relative w-full max-w-2xl bg-gradient-to-b from-[#0c1125] to-[#060914] rounded-[2.5rem] border border-slate-800 shadow-2xl overflow-hidden premium-glow text-center">
+                
+                <!-- Decorative background effects -->
+                <div class="absolute -right-20 -top-20 w-[300px] h-[300px] bg-gradient-to-br from-[#ff5722]/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-20 -bottom-20 w-[300px] h-[300px] bg-gradient-to-tr from-purple-500/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Top Dark Header Band -->
+                <div class="bg-[#0e1429] py-10 px-6 border-b border-slate-800">
+                    <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight font-orbitron">
+                        PRPD BULLET BOX
+                    </h2>
+                    <p class="text-[11px] text-slate-400 font-bold uppercase tracking-widest mt-3 font-orbitron">
+                        PRACHARUK Bullet Box วันที่ 7 เดือน 7 ย้ำ 7.7
+                    </p>
+                </div>
+                
+                <!-- Orange Highlight Divider Line -->
+                <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#ff5722] to-transparent"></div>
+
+                <!-- Card Body -->
+                <div class="p-8 md:p-12 space-y-8">
+                    <!-- ข้อมูลจำลองและสัดส่วนเงื่อนไขการันตีใหม่ที่ได้รับการเปลี่ยนแทนที่ข้อความอธิบายเดิม -->
+                    <div class="text-slate-400 text-sm font-normal leading-relaxed max-w-xs md:max-w-md mx-auto bg-slate-950/60 rounded-2xl p-5 border border-slate-800/80 text-left space-y-3.5 shadow-inner">
+                        <div class="flex items-center gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-[#ff5722]/10 border border-[#ff5722]/30 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-box-open text-[#ff5722] text-xs"></i>
+                            </div>
+                            <span class="font-medium text-slate-200 text-xs md:text-sm">ราคาสุ่ม กล่องละ 1 ล้าน (สุ่มครบ 10 กล่อง แถม 1 กล่อง)</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-[#ff9800]/10 border border-[#ff9800]/30 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-coins text-[#ff9800] text-xs"></i>
+                            </div>
+                            <span class="font-medium text-slate-200 text-xs md:text-sm">สุ่มครบ 50 ล้าน การันตีรับ SSR 1 ใบ</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-[#ffb300]/10 border border-[#ffb300]/30 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-award text-[#ffb300] text-xs"></i>
+                            </div>
+                            <span class="font-medium text-slate-200 text-xs md:text-sm">สุ่มครบ 50 กล่อง การันตีรับ SSR ประจำเดือน</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-7 h-7 rounded-lg bg-[#e040fb]/10 border border-[#e040fb]/30 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-arrows-spin text-[#e040fb] text-xs"></i>
+                            </div>
+                            <span class="font-medium text-slate-200 text-xs md:text-sm">สะสม SSR ครบ 2 ใบ นำมาแลกรับ UR 1 ใบ</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="navigate('gacha')" class="mx-auto bg-gradient-to-r from-[#ff5722] to-[#ff9800] hover:brightness-110 text-slate-950 font-black text-sm px-10 py-4 rounded-full flex items-center justify-center gap-2.5 transition transform hover:scale-[1.03] active:scale-95 shadow-xl shadow-[#ff5722]/15 cursor-pointer">
+                        <i class="fa-solid fa-circle-play text-base text-slate-950"></i> <span>ไปหน้าสุ่มกันเลย</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: ระบบสุ่มวงล้อกาชา (Pracharuk Gacha Roulette Wheel) -->
+        <div id="view-gacha" class="hidden w-full bg-[#080c18] rounded-[2.5rem] p-6 md:p-8 border border-slate-800/80 shadow-2xl animate-fade-in">
+            
+            <!-- Gacha Content Header -->
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-8">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#ff5722] animate-pulse"></span>
+                        <h1 class="text-3xl font-black tracking-wide uppercase text-white font-orbitron">
+                            BULLET BOX ROULETTE
+                        </h1>
+                    </div>
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-widest">PRACHARUK Bullet Box วันที่ 7 เดือน 7 ย้ำ 7.7</p>
+                </div>
+                
+                <!-- Quick Settings Button (นำปุ่มอัตราสุ่มออกตามคำสั่ง) -->
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                    <button id="toggle-sound" onclick="toggleSoundSystem()" class="bg-slate-900 hover:bg-slate-800 px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer border border-slate-800 text-slate-300">
+                        <i id="sound-icon" class="fa-solid fa-volume-high text-[#ff5722]"></i> <span id="sound-text">เปิดเสียงระเบิด</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Gacha Roulette Container Area -->
+            <div class="relative bg-[#050711] border-2 border-slate-800 rounded-3xl p-6 mb-6 overflow-hidden shadow-inner">
+                <!-- ขอบนีออนซ้ายขวาเพิ่มมิติความแรร์ -->
+                <div class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-[#050711] to-transparent z-10 pointer-events-none"></div>
+                <div class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-[#050711] to-transparent z-10 pointer-events-none"></div>
+
+                <!-- เส้นสัญลักษณ์เล็งกึ่งกลาง (บนสุด) -->
+                <div class="absolute left-1/2 top-0 z-20 transform -translate-x-1/2 -translate-y-1 text-[#ff5722] text-2xl drop-shadow-[0_0_8px_#ff5722]">
+                    <i class="fa-solid fa-caret-down animate-bounce"></i>
+                </div>
+                <!-- เส้นสัญลักษณ์เล็งกึ่งกลาง (ล่างสุด) -->
+                <div class="absolute left-1/2 bottom-0 z-20 transform -translate-x-1/2 translate-y-1 text-[#ff5722] text-2xl drop-shadow-[0_0_8px_#ff5722]">
+                    <i class="fa-solid fa-caret-up animate-bounce"></i>
+                </div>
+                
+                <!-- รางสไลเดอร์วงล้อ -->
+                <div id="roulette-container" class="overflow-hidden py-6 relative">
+                    <div id="roulette-wrapper" class="flex gap-4 no-scrollbar relative transition-transform">
+                        <!-- รายการการ์ดกระสุนจะรันขึ้นจาก JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel Section -->
+            <div class="bg-[#090d1a] border border-slate-800/80 rounded-3xl p-6 mb-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex flex-wrap items-center gap-6 w-full md:w-auto">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2 tracking-widest">ปริมาณสุ่มต่อคลิก</label>
+                        <div class="flex items-center gap-1.5 bg-[#050711] p-1 rounded-xl border border-slate-800">
+                            <button onclick="adjustRollCount(-1)" class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 transition text-slate-400 hover:text-white cursor-pointer font-bold">-</button>
+                            <input id="roll-count" type="number" value="10" min="1" max="100" onchange="validateRollCount()" onblur="validateRollCount()" class="w-16 bg-transparent text-center font-black text-lg text-white focus:outline-none focus:ring-0">
+                            <button onclick="adjustRollCount(1)" class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 transition text-slate-400 hover:text-white cursor-pointer font-bold">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4 mt-4 md:mt-0">
+                        <label class="flex items-center gap-3 cursor-pointer group select-none">
+                            <input id="skip-animation" type="checkbox" class="w-5 h-5 rounded border-slate-700 bg-slate-855 text-[#ff5722] focus:ring-[#ff5722] focus:ring-offset-0 cursor-pointer">
+                            <span class="text-xs font-bold text-slate-400 group-hover:text-slate-200 transition">ปิดแอนิเมชันความเร็ว</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 w-full md:w-auto shrink-0">
+                    <button id="btn-roll" onclick="startGacha()" class="bg-gradient-to-r from-[#ff5722] to-[#e64a19] hover:brightness-110 text-white font-black text-sm px-10 py-4 rounded-xl flex items-center justify-center gap-3 flex-1 md:flex-initial transition transform active:scale-95 cursor-pointer shadow-lg shadow-[#ff5722]/10">
+                        <i class="fa-solid fa-gamepad"></i> <span>เริ่มสุ่มเลย</span>
+                    </button>
+                    <button onclick="resetSystem()" class="bg-[#12192c] hover:bg-[#1a243f] text-slate-300 rounded-xl px-5 py-4 flex items-center justify-center transition cursor-pointer border border-slate-800/80" title="รีเซ็ตสถิติทั้งหมด">
+                        <i class="fa-solid fa-trash-arrow-up"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics & Inventory Lists Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Grid (5/12): สถิติการสุ่มและกราฟิกสรุป -->
+                <div class="lg:col-span-5 bg-[#090d1a] border border-slate-800/80 rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 class="text-sm font-bold uppercase tracking-widest text-slate-300">สัดส่วนรางวัลที่สุ่มได้</h2>
+                                <p class="text-[10px] text-slate-500">อัตราเฉลี่ยแยกตามระดับ</p>
+                            </div>
+                            <span id="total-count" class="bg-[#ff5722]/10 text-[#ff5722] text-[11px] font-black px-3 py-1 rounded-full border border-[#ff5722]/20">รวม 0 ครั้ง</span>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- SSR -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-[#ffb300] flex items-center gap-1.5">● <span class="bg-[#ffb300]/10 px-1.5 py-0.5 rounded text-[9px]">SSR</span> ระดับหายากพิเศษ</span>
+                                    <span id="stat-ssr" class="text-slate-300 font-orbitron font-bold">0</span>
+                                </div>
+                                <div class="w-full bg-[#050711] h-2 rounded-full overflow-hidden">
+                                    <div id="bar-ssr" class="bg-[#ffb300] h-full w-0 transition-all duration-500"></div>
+                                </div>
+                            </div>
+                            <!-- SR -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-[#e040fb] flex items-center gap-1.5">● <span class="bg-[#e040fb]/10 px-1.5 py-0.5 rounded text-[9px]">SR</span> ระดับหายากสูง</span>
+                                    <span id="stat-sr" class="text-slate-300 font-orbitron font-bold">0</span>
+                                </div>
+                                <div class="w-full bg-[#050711] h-2 rounded-full overflow-hidden">
+                                    <div id="bar-sr" class="bg-[#e040fb] h-full w-0 transition-all duration-500"></div>
+                                </div>
+                            </div>
+                            <!-- RARE -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-[#29b6f6] flex items-center gap-1.5">● <span class="bg-[#29b6f6]/10 px-1.5 py-0.5 rounded text-[9px]">RARE</span> ระดับหายากปกติ</span>
+                                    <span id="stat-rare" class="text-slate-300 font-orbitron font-bold">0</span>
+                                </div>
+                                <div class="w-full bg-[#050711] h-2 rounded-full overflow-hidden">
+                                    <div id="bar-rare" class="bg-[#29b6f6] h-full w-0 transition-all duration-500"></div>
+                                </div>
+                            </div>
+                            <!-- UNCOMMON -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-[#26a69a] flex items-center gap-1.5">● <span class="bg-[#26a69a]/10 px-1.5 py-0.5 rounded text-[9px]">UNCOMMON</span> ระดับปานกลาง</span>
+                                    <span id="stat-uncommon" class="text-slate-300 font-orbitron font-bold">0</span>
+                                </div>
+                                <div class="w-full bg-[#050711] h-2 rounded-full overflow-hidden">
+                                    <div id="bar-uncommon" class="bg-[#26a69a] h-full w-0 transition-all duration-500"></div>
+                                </div>
+                            </div>
+                            <!-- COMMON -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-[#94a3b8] flex items-center gap-1.5">● <span class="bg-[#94a3b8]/10 px-1.5 py-0.5 rounded text-[9px]">COMMON</span> ระดับทั่วไป</span>
+                                    <span id="stat-common" class="text-slate-300 font-orbitron font-bold">0</span>
+                                </div>
+                                <div class="w-full bg-[#050711] h-2 rounded-full overflow-hidden">
+                                    <div id="bar-common" class="bg-[#94a3b8] h-full w-0 transition-all duration-500"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SVG-based visual pie chart distribution preview -->
+                    <div class="mt-6 pt-4 border-t border-slate-800/60 flex items-center justify-center">
+                        <svg class="w-20 h-20 transform -rotate-90" viewBox="0 0 32 32">
+                            <circle r="16" cx="16" cy="16" fill="transparent" stroke="#2a2e3d" stroke-width="4"></circle>
+                            <circle id="pie-svg" r="16" cx="16" cy="16" fill="transparent" stroke="#ff5722" stroke-width="4" stroke-dasharray="0 100" stroke-linecap="round"></circle>
+                        </svg>
+                        <div class="ml-4 text-xs">
+                            <p class="font-bold text-slate-300">อัตราไอเทมแรร์สะสม</p>
+                            <p class="text-slate-500 text-[10px]">รวมเฉพาะระดับสูงกว่าปกติ (SSR/SR/R)</p>
+                            <span id="rare-ratio-percent" class="text-emerald-400 font-extrabold font-orbitron">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Grid (7/12): คลังไอเทมสะสมและส่งข้อมูลออก -->
+                <div class="lg:col-span-7 bg-[#090d1a] border border-slate-800/80 rounded-3xl p-6 flex flex-col">
+                    <div>
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                            <div>
+                                <h2 class="text-sm font-bold uppercase tracking-widest text-slate-300">คลังเก็บบันทึกประวัติสำเร็จ</h2>
+                                <p class="text-[10px] text-slate-500">สามารถดึงโค้ดและส่งข้อมูลเคลมของรางวัล</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-[11px] font-bold w-full sm:w-auto">
+                                <button onclick="copyInventory()" class="bg-slate-800 hover:bg-slate-750 text-slate-300 px-3.5 py-2 rounded-xl transition cursor-pointer border border-slate-800/60 flex-1 sm:flex-none text-center">
+                                    <i class="fa-solid fa-copy mr-1 text-[#ff5722]"></i> คัดลอก
+                                </button>
+                                <button onclick="sendToDiscord()" class="bg-[#5865f2] hover:bg-[#4d5bdf] text-white px-3.5 py-2 rounded-xl transition cursor-pointer flex-1 sm:flex-none text-center">
+                                    <i class="fa-brands fa-discord mr-1"></i> DISCORD WEBHOOK
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ตัวกรองการค้นหาประวัติในคลัง -->
+                        <div class="mb-4">
+                            <input id="search-inventory" oninput="updateInventoryUI()" type="text" placeholder="🔍 ค้นหาชื่อกระสุนหรือไอเทมในคลัง..." class="w-full bg-[#050711] border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#ff5722] transition-colors">
+                        </div>
+                    </div>
+                    
+                    <!-- ตารางรายการของในคลัง (ยืดหยุ่นไม่มีพื้นที่ว่างส่วนเกิน) -->
+                    <div id="inventory-list" class="flex-1 min-h-[280px] overflow-y-auto no-scrollbar flex flex-col items-center justify-center text-slate-600 text-xs font-semibold gap-3 border border-slate-800/30 rounded-2xl bg-[#050711]/40 p-3">
+                        <i class="fa-solid fa-cubes text-3xl text-slate-800 animate-pulse"></i>
+                        ไม่มีประวัติการได้รับของรางวัล
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Page Footer -->
+    <footer class="py-6 text-center text-xs text-slate-600 border-t border-slate-900 mt-8 bg-[#04060d]">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p>&copy; 2026 PRACHARUK POLICE BULLET BOX SYSTEM. All rights reserved.</p>
+            <div class="flex gap-4 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                <span>ความรวดเร็ว</span>
+                <span>•</span>
+                <span>ความถูกต้อง</span>
+                <span>•</span>
+                <span>เกียรติยศตำรวจประชารักษ์</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Gacha Engine Logic (No Firebase Standalone Mode) -->
+    <script>
+        // ลิงก์ Google Sheet สำหรับดึงข้อมูลสดเมื่อเริ่มต้นหน้าเว็บ (ย้ายการตั้งค่าไปที่เมนูตั้งค่า)
+        let googleSheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQDVU_KE1i99UCVcdGs4fAA8rDfrYkAYC7ijQ3jQ6mx3mdEcrtklLrG8YXh1x6Cal8skj-24RI5CFg1/pub?output=csv";
+        
+        // ลิงก์ Discord Webhook ในการตั้งค่า (เพื่อไม่ต้องคอยป้อนลิงก์ทุกครั้งเวลากดส่งในคลัง)
+        let discordWebhookUrl = "";
+
+        // พูลไอเทมกระสุนและของรางวัลเริ่มต้น (เป็นค่าสำรองกรณีโหลดจาก Google Sheet ไม่ผ่าน)
+        let itemPool = [
+            { id: 1, name: "บัตรเช่าปืน7.7 (บล็อกปืนได้) 5 เดือน", rarity: "SR", color: "#e040fb", badge: "SR", img: "https://img1.pic.in.th/images/PRPD_police.png", rate: 8 },
+            { id: 2, name: "กระสุนปืนM16 5.56 Nato 30 นัด", rarity: "COMMON", color: "#94a3b8", badge: "C", img: "⚡", rate: 35 },
+            { id: 3, name: "กระสุนปืนPMKII 9X19 30 นัด", rarity: "COMMON", color: "#94a3b8", badge: "C", img: "☄️", rate: 25 },
+            { id: 4, name: "กระสุนปืนAGC .45 300 นัด", rarity: "UNCOMMON", color: "#26a69a", badge: "U", img: "💥", rate: 20 },
+            { id: 5, name: "กล่องทองปริศนาอภิมหาแรร์", rarity: "SSR", color: "#ffb300", badge: "SSR", img: "📦", rate: 4 },
+            { id: 6, name: "กระสุนปืนลูกซองถังใหญ่ R", rarity: "RARE", color: "#29b6f6", badge: "R", img: "🔥", rate: 8 }
+        ];
+
+        let stats = { total: 0, SSR: 0, SR: 0, RARE: 0, UNCOMMON: 0, COMMON: 0 };
+        let gatheredItems = [];
+        let isRolling = false;
+
+        const container = document.getElementById('roulette-container');
+        const wrapper = document.getElementById('roulette-wrapper');
+
+        // เชื่อมต่อ Web Audio API Synthesizer (สำหรับเสียงเอฟเฟกต์)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let soundEnabled = true;
+
+        // ฟังก์ชันตรวจสอบและควบคุมการกรอกจำนวนสุ่มด้วยการพิมพ์เอง
+        function validateRollCount() {
+            const input = document.getElementById('roll-count');
+            let val = parseInt(input.value);
+            if (isNaN(val) || val < 1) {
+                input.value = 1;
+            } else if (val > 100) {
+                input.value = 100;
+            } else {
+                input.value = val;
+            }
+        }
+
+        // ฟังก์ชันอัจฉริยะสำหรับตรวจสอบและสร้าง HTML แสดงผลรูปภาพ หรือ อีโมจิ/ข้อความธรรมดา
+        function getItemImageHTML(imgStr, sizeClass = 'w-12 h-12 mb-2', textClass = 'text-2xl') {
+            const fallbackStr = imgStr ? imgStr.trim() : '📦';
+            const isUrl = typeof fallbackStr === 'string' && (fallbackStr.startsWith('http://') || fallbackStr.startsWith('https://') || fallbackStr.startsWith('data:image/'));
+            
+            if (isUrl) {
+                return `<div class="${sizeClass} flex items-center justify-center bg-slate-900/60 rounded-xl border border-slate-800/40 overflow-hidden shrink-0">
+                            <img src="${fallbackStr}" class="max-h-full max-w-full object-contain" onerror="this.onerror=null; this.outerHTML='<span class=\'${textClass}\'>📦</span>';">
+                        </div>`;
+            }
+            return `<div class="${sizeClass} flex items-center justify-center bg-slate-900/60 rounded-xl border border-slate-800/40 shrink-0">
+                        <span class="${textClass}">${fallbackStr}</span>
+                    </div>`;
+        }
+
+        // ตัวแปลงประเภทระดับไอเทมให้สัมพันธ์กับโค้ดสีและป้ายบอกระดับ
+        function mapRarity(rarityStr) {
+            const r = rarityStr.toUpperCase().trim();
+            let color = "#94a3b8";
+            let badge = "C";
+            let rarity = "COMMON";
+
+            if (r === 'SSR') { color = '#ffb300'; badge = 'SSR'; rarity = 'SSR'; }
+            else if (r === 'SR') { color = '#e040fb'; badge = 'SR'; rarity = 'SR'; }
+            else if (r === 'RARE' || r === 'R') { color = '#29b6f6'; badge = 'R'; rarity = 'RARE'; }
+            else if (r === 'UNCOMMON' || r === 'U') { color = '#26a69a'; badge = 'U'; rarity = 'UNCOMMON'; }
+            else { color = '#94a3b8'; badge = 'C'; rarity = 'COMMON'; }
+
+            return { color, badge, rarity };
+        }
+
+        // ฟังก์ชันสำหรับดาวน์โหลดไฟล์ตัวอย่าง CSV Template
+        function downloadCSVTemplate() {
+            playSoundEffect('click');
+            const headers = ["name", "rarity", "img", "rate"];
+            const sampleRows = [
+                ["บัตรเช่าปืน7.7 (บล็อกปืนได้) 5 เดือน", "SR", "https://img1.pic.in.th/images/PRPD_police.png", "8"],
+                ["กระสุนปืนM16 5.56 Nato 30 นัด", "COMMON", "⚡", "35"],
+                ["กระสุนปืนPMKII 9X19 30 นัด", "COMMON", "☄️", "25"],
+                ["กระสุนปืนAGC .45 300 นัด", "UNCOMMON", "💥", "20"],
+                ["กล่องทองปริศนาอภิมหาแรร์", "SSR", "📦", "4"],
+                ["กระสุนปืนลูกซองถังใหญ่ R", "RARE", "🔥", "8"]
+            ];
+
+            let csvContent = "\uFEFF"; 
+            csvContent += headers.join(",") + "\n";
+            sampleRows.forEach(row => {
+                const escapedRow = row.map(val => {
+                    let s = val.toString();
+                    if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+                        s = '"' + s.replace(/"/g, '""') + '"';
+                    }
+                    return s;
+                });
+                csvContent += escapedRow.join(",") + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "gacha_item_template.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // ฟังก์ชันสำหรับเลือกและนำเข้าข้อมูล CSV เข้าสู่พูลตู้สุ่มไอเทม
+        function importCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                Papa.parse(text, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        const data = results.data;
+                        if (!data || data.length === 0) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'พบข้อผิดพลาด',
+                                text: 'ไม่พบข้อมูลในไฟล์ CSV หรือข้อมูลในแถวว่างเปล่า',
+                                background: '#080c18',
+                                color: '#fff'
+                            });
+                            return;
+                        }
+
+                        const firstRow = data[0];
+                        if (!('name' in firstRow) || !('rarity' in firstRow) || !('rate' in firstRow)) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'โครงสร้างคอลัมน์ไม่ถูกต้อง',
+                                text: 'ไฟล์ CSV จะต้องประกอบด้วยคอลัมน์ name, rarity, img, rate',
+                                background: '#080c18',
+                                color: '#fff'
+                            });
+                            return;
+                        }
+
+                        Swal.fire({
+                            title: 'ยืนยันการนำเข้าข้อมูลตู้สุ่ม',
+                            text: `ตรวจพบข้อมูลจำนวน ${data.length} รายการ คุณต้องการเขียนทับพูลตู้สุ่มเดิมทั้งหมดใช่หรือไม่?`,
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonText: 'ใช่, นำเข้าและเขียนทับ',
+                            cancelButtonText: 'ยกเลิก',
+                            confirmButtonColor: '#05b87c',
+                            background: '#080c18',
+                            color: '#fff'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                const newPool = [];
+                                data.forEach((row, index) => {
+                                    const name = row.name ? row.name.trim() : `เสบียงชนิดพิเศษ ${index + 1}`;
+                                    const rarityStr = row.rarity ? row.rarity.trim() : 'COMMON';
+                                    const img = row.img ? row.img.trim() : '📦';
+                                    const rate = parseInt(row.rate) || 10;
+
+                                    const mapped = mapRarity(rarityStr);
+
+                                    newPool.push({
+                                        id: Date.now() + index,
+                                        name: name,
+                                        rarity: mapped.rarity,
+                                        color: mapped.color,
+                                        badge: mapped.badge,
+                                        img: img,
+                                        rate: rate
+                                    });
+                                });
+
+                                itemPool = newPool;
+                                initRoulette();
+
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'นำเข้าสำเร็จ!',
+                                    text: `นำข้อมูลจำนวน ${newPool.length} รายการลงสู่ตู้สุ่มเรียบร้อยแล้ว`,
+                                    background: '#080c18',
+                                    color: '#fff'
+                                }).then(() => {
+                                    manageItemsDialog();
+                                });
+                            }
+                        });
+                    }
+                });
+            };
+            reader.readAsText(file, "UTF-8");
+        }
+
+        // ดึงข้อมูลจากหน้าต่างตั้งค่าผ่านปุ่ม "ดึงข้อมูลใหม่" (ไม่ปิดกล่องตั้งค่าเพื่อความลื่นไหล)
+        async function importFromGoogleSheetsFromSettings() {
+            playSoundEffect('click');
+            const urlInput = document.getElementById('set-sheet-url');
+            const url = urlInput ? urlInput.value.trim() : '';
+            const statusSpan = document.getElementById('sheet-sync-status');
+            
+            if (!url) {
+                if (statusSpan) {
+                    statusSpan.className = "text-[10px] text-red-400 font-bold block mt-1 animate-pulse";
+                    statusSpan.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> กรุณากรอกลิงก์ Google Sheet CSV ก่อนดึงข้อมูล';
+                }
+                return;
+            }
+
+            const fetchBtn = document.querySelector('button[onclick="window.importFromGoogleSheetsFromSettings()"]');
+            const originalText = fetchBtn ? fetchBtn.innerHTML : 'ดึงข้อมูล';
+            if (fetchBtn) {
+                fetchBtn.disabled = true;
+                fetchBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> ดึงข้อมูล...';
+            }
+
+            if (statusSpan) {
+                statusSpan.className = "text-[10px] text-amber-400 font-bold block mt-1 animate-pulse";
+                statusSpan.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> กำลังเชื่อมต่อไปยัง Google Sheets...';
+            }
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('HTTP status ' + response.status);
+                const csvText = await response.text();
+                
+                Papa.parse(csvText, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        if (fetchBtn) {
+                            fetchBtn.disabled = false;
+                            fetchBtn.innerHTML = originalText;
+                        }
+                        
+                        const data = results.data;
+                        if (!data || data.length === 0) {
+                            if (statusSpan) {
+                                statusSpan.className = "text-[10px] text-red-400 font-bold block mt-1";
+                                statusSpan.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ลิงก์นี้ไม่มีข้อมูลเสบียงหรือหน้าแถวว่างเปล่า';
+                            }
+                            return;
+                        }
+
+                        const firstRow = data[0];
+                        if (!('name' in firstRow) || !('rarity' in firstRow) || !('rate' in firstRow)) {
+                            if (statusSpan) {
+                                statusSpan.className = "text-[10px] text-red-400 font-bold block mt-1";
+                                statusSpan.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> โครงสร้างไม่ถูกต้อง (ต้องมี name, rarity, img, rate)';
+                            }
+                            return;
+                        }
+
+                        const newPool = [];
+                        data.forEach((row, index) => {
+                            const name = row.name ? row.name.trim() : `เสบียงชนิดพิเศษ ${index + 1}`;
+                            const rarityStr = row.rarity ? row.rarity.trim() : 'COMMON';
+                            const img = row.img ? row.img.trim() : '📦';
+                            const rate = parseInt(row.rate) || 10;
+                            const mapped = mapRarity(rarityStr);
+
+                            newPool.push({
+                                id: Date.now() + index,
+                                name: name,
+                                rarity: mapped.rarity,
+                                color: mapped.color,
+                                badge: mapped.badge,
+                                img: img,
+                                rate: rate
+                            });
+                        });
+
+                        googleSheetUrl = url;
+                        itemPool = newPool;
+                        initRoulette();
+
+                        if (statusSpan) {
+                            statusSpan.className = "text-[10px] text-emerald-400 font-bold block mt-1";
+                            statusSpan.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> ดึงเสร็จสิ้น! อัปเดตตู้สุ่มจำนวน ${newPool.length} รายการแล้ว`;
+                        }
+                    },
+                    error: function(err) {
+                        if (fetchBtn) {
+                            fetchBtn.disabled = false;
+                            fetchBtn.innerHTML = originalText;
+                        }
+                        if (statusSpan) {
+                            statusSpan.className = "text-[10px] text-red-400 font-bold block mt-1";
+                            statusSpan.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> เกิดข้อผิดพลาดในการประมวลผลไฟล์ .CSV';
+                        }
+                    }
+                });
+            } catch (err) {
+                if (fetchBtn) {
+                    fetchBtn.disabled = false;
+                    fetchBtn.innerHTML = originalText;
+                }
+                if (statusSpan) {
+                    statusSpan.className = "text-[10px] text-red-400 font-bold block mt-1";
+                    statusSpan.innerHTML = '<i class="fa-solid fa-wifi"></i> เชื่อมต่อล้มเหลว ตรวจสอบลิงก์แชร์เว็บคีย์ .csv ของคุณ';
+                }
+            }
+        }
+
+        // โหลดข้อมูลอัตโนมัติจาก Google Sheet เมื่อเปิดหน้าเว็บ
+        async function autoLoadFromGoogleSheets() {
+            try {
+                const response = await fetch(googleSheetUrl);
+                if (!response.ok) throw new Error('HTTP Status ' + response.status);
+                const csvText = await response.text();
+                
+                Papa.parse(csvText, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        const data = results.data;
+                        if (data && data.length > 0) {
+                            const firstRow = data[0];
+                            if ('name' in firstRow && 'rarity' in firstRow && 'rate' in firstRow) {
+                                const newPool = [];
+                                data.forEach((row, index) => {
+                                    const name = row.name ? row.name.trim() : `เสบียงชนิดพิเศษ ${index + 1}`;
+                                    const rarityStr = row.rarity ? row.rarity.trim() : 'COMMON';
+                                    const img = row.img ? row.img.trim() : '📦';
+                                    const rate = parseInt(row.rate) || 10;
+                                    const mapped = mapRarity(rarityStr);
+
+                                    newPool.push({
+                                        id: Date.now() + index,
+                                        name: name,
+                                        rarity: mapped.rarity,
+                                        color: mapped.color,
+                                        badge: mapped.badge,
+                                        img: img,
+                                        rate: rate
+                                    });
+                                });
+                                itemPool = newPool;
+                                console.log("Google Sheets Auto-loaded successfully.");
+                            }
+                        }
+                        initRoulette();
+                    },
+                    error: function() {
+                        initRoulette();
+                    }
+                });
+            } catch (err) {
+                console.warn("Auto-load failed. Fallback to default local items.", err);
+                initRoulette();
+            }
+        }
+
+        // หน้าต่างเมนู "ตั้งค่า" (Settings Panel)
+        function showSettingsDialog() {
+            playSoundEffect('click');
+            Swal.fire({
+                title: 'ตั้งค่าระบบจำลองเสบียง 🎖️',
+                html: `
+                    <div class="space-y-4 text-left text-xs mb-1.5">
+                        <div class="bg-[#050711] p-4 rounded-2xl border border-slate-855 space-y-2.5">
+                            <span class="text-xs font-bold text-slate-350 flex items-center gap-1.5">
+                                <i class="fa-brands fa-google text-emerald-400 text-sm"></i> 1. ลิงก์ Google Sheets (.CSV):
+                            </span>
+                            <div class="flex gap-2 w-full">
+                                <input id="set-sheet-url" type="url" placeholder="วางลิงก์เผยแพร่ .csv ของ Google Sheets..." class="flex-1 bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-lg p-2.5 focus:outline-none focus:border-[#ff5722]" value="${googleSheetUrl}">
+                                <button onclick="window.importFromGoogleSheetsFromSettings()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-[11px] px-3.5 py-2 rounded-lg transition duration-200 flex items-center gap-1 shrink-0 cursor-pointer">
+                                    <i class="fa-solid fa-rotate"></i> ดึงข้อมูล
+                                </button>
+                            </div>
+                            <span id="sheet-sync-status" class="text-[10px] text-slate-500 italic block mt-1"></span>
+                            <p class="text-[9px] text-slate-500 leading-relaxed mt-1">
+                                * ตั้งค่าใน Google Sheet: ไปที่ <b>ไฟล์ > แชร์ > เผยแพร่ไปยังเว็บ</b> เลือกแผ่นงาน เปลี่ยนรูปแบบเป็น <b>ค่าที่คั่นด้วยจุลภาค (.csv)</b> แล้วคัดลอกลิงก์มาวาง
+                            </p>
+                        </div>
+                        <div class="bg-[#050711] p-4 rounded-2xl border border-slate-855 space-y-2.5">
+                            <span class="text-xs font-bold text-slate-350 flex items-center gap-1.5">
+                                <i class="fa-brands fa-discord text-[#5865f2] text-sm"></i> 2. ลิงก์ Discord Webhook:
+                            </span>
+                            <input id="set-discord-url" type="url" placeholder="https://discord.com/api/webhooks/..." class="w-full bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-lg p-2.5 focus:outline-none focus:border-[#ff5722]" value="${discordWebhookUrl}">
+                            <p class="text-[9px] text-slate-500 leading-relaxed">
+                                * ป้อนลิงก์ช่องแชนแนลเซิร์ฟเวอร์ไว้ที่นี่ เมื่อกดเคลมรางวัลในคลังสำเร็จ ระบบจะส่งรายงานรวมยอดไปยังห้องดิสคอร์ดทันทีโดยไม่ต้องใส่ซ้ำทุกรอบ
+                            </p>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'บันทึกการตั้งค่า',
+                cancelButtonText: 'ปิดหน้าต่าง',
+                confirmButtonColor: '#ff5722',
+                cancelButtonColor: '#3085d6',
+                background: '#080c18',
+                color: '#fff',
+                customClass: {
+                    popup: 'border border-slate-800 rounded-2xl max-w-lg',
+                },
+                preConfirm: () => {
+                    const sheetUrl = document.getElementById('set-sheet-url').value.trim();
+                    const discordUrl = document.getElementById('set-discord-url').value.trim();
+                    return { sheetUrl, discordUrl };
+                }
+            }).then((result) => {
+                if (result.isConfirmed && result.value) {
+                    googleSheetUrl = result.value.sheetUrl;
+                    discordWebhookUrl = result.value.discordUrl;
+                    
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'บันทึกการตั้งค่าเรียบร้อยแล้ว!',
+                        showConfirmButton: false,
+                        timer: 1500,
+                        background: '#080c18',
+                        color: '#fff'
+                    });
+                }
+            });
+        }
+
+        // playSoundEffect
+        function playSoundEffect(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'tick') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                } else if (type === 'rare') {
+                    const now = audioCtx.currentTime;
+                    const chord = [293.66, 369.99, 440.00, 587.33]; 
+                    chord.forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.type = 'sawtooth';
+                        o.frequency.setValueAtTime(freq, now + i * 0.08);
+                        o.frequency.exponentialRampToValueAtTime(freq * 2, now + i * 0.08 + 0.4);
+                        g.gain.setValueAtTime(0.1, now + i * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.5);
+                        o.start(now + i * 0.08);
+                        o.stop(now + i * 0.08 + 0.5);
+                    });
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                }
+            } catch (e) {
+                console.warn("Audio Context Error:", e);
+            }
+        }
+
+        // toggleSoundSystem
+        function toggleSoundSystem() {
+            soundEnabled = !soundEnabled;
+            const btnText = document.getElementById('sound-text');
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                btnText.innerText = "เปิดเสียงระเบิด";
+                icon.className = "fa-solid fa-volume-high text-[#ff5722]";
+                playSoundEffect('click');
+            } else {
+                btnText.innerText = "ปิดเสียง";
+                icon.className = "fa-solid fa-volume-xmark text-slate-500";
+            }
+        }
+
+        // navigate
+        function navigate(page) {
+            playSoundEffect('click');
+            const homeView = document.getElementById('view-home');
+            const gachaView = document.getElementById('view-gacha');
+            const navHome = document.getElementById('nav-home');
+            const navGacha = document.getElementById('nav-gacha');
+
+            if (page === 'home') {
+                homeView.classList.remove('hidden');
+                gachaView.classList.add('hidden');
+                navHome.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 bg-[#ff5722] text-white shadow-lg shadow-[#ff5722]/10";
+                navGacha.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/40";
+            } else if (page === 'gacha') {
+                homeView.classList.add('hidden');
+                gachaView.classList.remove('hidden');
+                navGacha.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 bg-[#ff5722] text-white shadow-lg shadow-[#ff5722]/10";
+                navHome.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/40";
+                
+                setTimeout(() => {
+                    initRoulette();
+                }, 50);
+            }
+        }
+
+        // adjustRollCount
+        function adjustRollCount(amount) {
+            playSoundEffect('click');
+            const input = document.getElementById('roll-count');
+            let current = parseInt(input.value) || 10;
+            current += amount;
+            if (current < 1) current = 1;
+            if (current > 100) current = 100;
+            input.value = current;
+        }
+
+        // createCardHTML
+        function createCardHTML(item) {
+            return `
+                <div class="min-w-[150px] max-w-[150px] bg-[#090d1a] border border-slate-800/80 rounded-2xl p-4 flex flex-col items-center justify-between snap-center select-none shadow-md">
+                    ${getItemImageHTML(item.img, 'w-12 h-12 mb-2', 'text-2xl')}
+                    <span class="text-[11px] font-bold text-slate-300 text-center leading-tight mb-2 h-7 overflow-hidden line-clamp-2 w-full">${item.name}</span>
+                    <span class="text-[9px] font-black px-3 py-0.5 rounded-full text-white min-w-[36px] text-center" style="background-color: ${item.color}22; color: ${item.color}; border: 1px solid ${item.color}55">${item.badge}</span>
+                </div>
+            `;
+        }
+
+        // initRoulette
+        function initRoulette() {
+            if (itemPool.length === 0) return;
+            let html = '';
+            for (let i = 0; i < 30; i++) {
+                let randomItem = itemPool[Math.floor(Math.random() * itemPool.length)];
+                html += createCardHTML(randomItem);
+            }
+            wrapper.innerHTML = html;
+            
+            wrapper.style.transition = 'none';
+            wrapper.style.transform = 'translateX(0px)';
+        }
+
+        // pickRandomItem
+        function pickRandomItem() {
+            let totalRate = itemPool.reduce((acc, item) => acc + item.rate, 0);
+            let rand = Math.random() * totalRate;
+            let sum = 0;
+            for (let item of itemPool) {
+                sum += item.rate;
+                if (rand <= sum) return item;
+            }
+            return itemPool[itemPool.length - 1];
+        }
+
+        // startGacha
+        function startGacha() {
+            if (isRolling) return;
+            if (itemPool.length === 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'ผิดพลาด',
+                    text: 'ไม่มีรายการไอเทมในตู้สุ่ม กรุณาอัปโหลดก่อนเริ่ม',
+                    background: '#080c18',
+                    color: '#fff'
+                });
+                return;
+            }
+            
+            const rollCountInput = document.getElementById('roll-count');
+            let count = parseInt(rollCountInput.value) || 10;
+            const skipAnim = document.getElementById('skip-animation').checked;
+            const btnRoll = document.getElementById('btn-roll');
+
+            let currentResults = [];
+            for (let i = 0; i < count; i++) {
+                currentResults.push(pickRandomItem());
+            }
+            let finalWinner = currentResults[currentResults.length - 1];
+
+            if (skipAnim) {
+                processResults(currentResults);
+                showRewardPopup(count, currentResults);
+                playSoundEffect('rare');
+                return;
+            }
+
+            isRolling = true;
+            btnRoll.disabled = true;
+            btnRoll.classList.add('opacity-40', 'cursor-not-allowed');
+
+            let extendedPool = [];
+            for (let i = 0; i < 60; i++) {
+                extendedPool.push(itemPool[Math.floor(Math.random() * itemPool.length)]);
+            }
+            extendedPool[48] = finalWinner;
+
+            wrapper.innerHTML = extendedPool.map(item => createCardHTML(item)).join('');
+            
+            wrapper.style.transition = 'none';
+            wrapper.style.transform = 'translateX(0px)';
+            
+            wrapper.offsetHeight; // Reflow
+
+            let tickCounter = 1;
+            let tickTimer = 22;
+            
+            const soundTicker = () => {
+                if (tickCounter <= 48) {
+                    playSoundEffect('tick');
+                    
+                    const cardWidth = 150 + 16; 
+                    const containerWidth = container.offsetWidth;
+                    const targetOffset = (tickCounter * cardWidth) + (cardWidth / 2) - (containerWidth / 2);
+                    wrapper.style.transition = `transform ${tickTimer}ms linear`;
+                    wrapper.style.transform = `translateX(${-targetOffset}px)`;
+                    
+                    tickCounter++;
+                    tickTimer = tickTimer * 1.055;
+                    setTimeout(soundTicker, tickTimer);
+                } else {
+                    const winnerCard = wrapper.children[48];
+                    if (winnerCard) {
+                        winnerCard.classList.add('win-highlight', 'relative', 'z-10');
+                    }
+
+                    processResults(currentResults);
+                    showRewardPopup(count, currentResults);
+                    
+                    const hasHighTier = currentResults.some(item => item.rarity === 'SSR' || item.rarity === 'SR');
+                    if (hasHighTier) {
+                        playSoundEffect('rare');
+                    } else {
+                        playSoundEffect('click');
+                    }
+                    
+                    isRolling = false;
+                    btnRoll.disabled = false;
+                    btnRoll.classList.remove('opacity-40', 'cursor-not-allowed');
+                }
+            };
+            
+            setTimeout(soundTicker, 50);
+        }
+
+        // processResults
+        function processResults(results) {
+            results.forEach(item => {
+                stats.total++;
+                if (item.rarity === 'COMMON') stats.COMMON++;
+                else if (item.rarity === 'UNCOMMON') stats.UNCOMMON++;
+                else stats[item.rarity]++;
+                
+                gatheredItems.push(item);
+            });
+            updateUIStats();
+            updateInventoryUI();
+        }
+
+        // showRewardPopup
+        function showRewardPopup(count, results) {
+            let resultHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto p-1 text-left no-scrollbar">';
+            results.forEach(item => {
+                resultHTML += `
+                    <div class="flex items-center gap-2.5 bg-[#050711] p-2.5 rounded-xl border border-slate-800 min-w-0">
+                        ${getItemImageHTML(item.img, 'w-9 h-9', 'text-lg')}
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[11px] font-bold text-slate-100 truncate" title="${item.name}">${item.name}</p>
+                            <span class="text-[8px] font-black px-1.5 py-0.5 rounded inline-block mt-0.5" style="background-color:${item.color}22; color:${item.color}; border:1px solid ${item.color}44">${item.badge}</span>
+                        </div>
+                    </div>`;
+            });
+            resultHTML += '</div>';
+
+            Swal.fire({
+                title: `🎉 สุ่มเสร็จสิ้น (${count} รายการ)`,
+                html: resultHTML,
+                background: '#080c18',
+                color: '#fff',
+                confirmButtonText: 'รับไอเทมเข้าคลัง',
+                confirmButtonColor: '#ff5722',
+                customClass: {
+                    popup: 'border border-slate-800 rounded-2xl max-w-lg',
+                    title: 'text-sm sm:text-base md:text-lg font-extrabold text-slate-100 whitespace-nowrap overflow-hidden text-ellipsis px-4 pt-4'
+                }
+            });
+        }
+
+        // updateUIStats
+        function updateUIStats() {
+            document.getElementById('total-count').innerText = `รวม ${stats.total} ครั้ง`;
+            
+            const list = ['ssr', 'sr', 'rare', 'uncommon', 'common'];
+            let highTierCount = 0;
+
+            list.forEach(r => {
+                let currentVal = stats[r.toUpperCase()] || 0;
+                document.getElementById(`stat-${r}`).innerText = currentVal;
+                
+                let bar = document.getElementById(`bar-${r}`);
+                if (bar) {
+                    let percent = stats.total > 0 ? (currentVal / stats.total) * 100 : 0;
+                    bar.style.width = `${percent}%`;
+                }
+
+                if (['ssr', 'sr', 'rare'].includes(r)) {
+                    highTierCount += currentVal;
+                }
+            });
+
+            let rarePercent = stats.total > 0 ? Math.round((highTierCount / stats.total) * 100) : 0;
+            document.getElementById('rare-ratio-percent').innerText = `${rarePercent}%`;
+            
+            const pieSvg = document.getElementById('pie-svg');
+            if (pieSvg) {
+                pieSvg.setAttribute('stroke-dasharray', `${rarePercent} 100`);
+            }
+        }
+
+        // updateInventoryUI
+        function updateInventoryUI() {
+            const invList = document.getElementById('inventory-list');
+            const searchVal = document.getElementById('search-inventory').value.toLowerCase();
+
+            let filtered = gatheredItems.filter(item => item.name.toLowerCase().includes(searchVal));
+
+            if (filtered.length === 0) {
+                invList.innerHTML = `
+                    <i class="fa-solid fa-hourglass-empty text-3xl text-slate-800"></i>
+                    <p class="text-xs text-slate-500 font-bold">ไม่พบข้อมูลไอเทมในคลังสะสม</p>`;
+                invList.className = "flex-1 min-h-[280px] overflow-y-auto no-scrollbar flex flex-col items-center justify-center text-slate-600 text-xs font-semibold gap-3 border border-slate-800/30 rounded-2xl bg-[#050711]/40 p-3";
+                return;
+            }
+
+            invList.className = "flex-1 min-h-[280px] overflow-y-auto no-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full p-3 border border-slate-800/30 rounded-2xl bg-[#050711]/40";
+            invList.innerHTML = filtered.map(item => `
+                <div class="flex items-center gap-3 bg-[#050711] border border-slate-800 p-2.5 rounded-xl text-left hover:border-slate-750 transition">
+                    ${getItemImageHTML(item.img, 'w-8 h-8', 'text-base')}
+                    <div class="truncate">
+                        <p class="text-[11px] font-bold text-slate-200 truncate">${item.name}</p>
+                        <span class="text-[8px] font-black px-1.5 py-0.2 rounded" style="color:${item.color}; background-color:${item.color}11">${item.badge}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // copyInventory
+        function copyInventory() {
+            playSoundEffect('click');
+            if (gatheredItems.length === 0) return;
+            
+            const itemPoolNameMap = {};
+            gatheredItems.forEach(item => {
+                const key = `[${item.badge}] ${item.name}`;
+                itemPoolNameMap[key] = (itemPoolNameMap[key] || 0) + 1;
+            });
+            
+            let text = Object.entries(itemPoolNameMap).map(([itemText, count], idx) => {
+                return `${idx + 1}. ${itemText}${count > 1 ? ` x${count}` : ''}`;
+            }).join('\n');
+            
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: 'คัดลอกรายชื่อเข้าคลิปบอร์ดแบบรวมยอดแล้ว!',
+                showConfirmButton: false,
+                timer: 1500,
+                background: '#080c18',
+                color: '#fff'
+            });
+        }
+
+        // sendToDiscord
+        function sendToDiscord() {
+            playSoundEffect('click');
+            if (gatheredItems.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'คลังว่างเปล่า',
+                    text: 'กรุณาสุ่มเสร็จสิ้นอย่างน้อย 1 รายการก่อนส่งออก',
+                    background: '#080c18',
+                    color: '#fff',
+                    confirmButtonColor: '#ff5722'
+                });
+                return;
+            }
+
+            if (!discordWebhookUrl) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'ยังไม่ได้ตั้งค่า Webhook',
+                    text: 'กรุณากรอกและบันทึกลิงก์ Discord Webhook ในแผง "ตั้งค่า" บน Navbar ก่อนครับ',
+                    showCancelButton: true,
+                    confirmButtonText: 'ไปหน้าตั้งค่าทันที',
+                    cancelButtonText: 'ยกเลิก',
+                    confirmButtonColor: '#ff5722',
+                    background: '#080c18',
+                    color: '#fff'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        showSettingsDialog();
+                    }
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'ยืนยันการส่งสรุปไปยัง Discord',
+                text: `คุณต้องการส่งรายงานรายการสุ่มเสบียงรวมจำนวน ${gatheredItems.length} ชิ้น ไปยังช่องดิสคอร์ดปลายทางใช่หรือไม่?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'ส่งออกทันที',
+                cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: '#5865f2',
+                background: '#080c18',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const itemPoolNameMap = {};
+                    gatheredItems.forEach(item => {
+                        const key = `[${item.badge}] \`${item.name}\``;
+                        itemPoolNameMap[key] = (itemPoolNameMap[key] || 0) + 1;
+                    });
+                    
+                    const itemsString = Object.entries(itemPoolNameMap).map(([itemText, count], idx) => {
+                        return `> **${idx + 1}.** ${itemText}${count > 1 ? ` **x${count}**` : ''}`;
+                    }).join('\n');
+                    
+                    const payload = {
+                        embeds: [{
+                            title: "📋 สรุปรายการสุ่มเสบียง • PRACHARUK BULLET BOX 🎖️",
+                            description: `**เจ้าหน้าที่:** คณะปฏิบัติการตำรวจประชารักษ์\n**ได้รับไอเทมทั้งหมด:** ${gatheredItems.length} ชิ้น\n\n**รายการสุ่ม (จัดกลุ่มรวมรายการซ้ำ):**\n${itemsString}`,
+                            color: 16733986,
+                            footer: {
+                                text: "ระบบบริการข้อมูลอัตโนมัติ • PRACHARUK POLICE SYSTEM"
+                            },
+                            timestamp: new Date().toISOString()
+                        }]
+                    };
+
+                    fetch(discordWebhookUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }).then(() => {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'ส่งสรุปผลสำเร็จ!',
+                            text: 'ข้อความถูกส่งไปยังเซิร์ฟเวอร์ Discord เรียบร้อยแล้ว',
+                            background: '#080c18',
+                            color: '#fff',
+                            confirmButtonColor: '#05b87c'
+                        });
+                    }).catch(err => {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'ระบบผิดพลาด',
+                            text: 'ไม่สามารถส่งเข้า Webhook ได้ กรุณาตรวจสอบลิงก์ในเมนู "ตั้งค่า"',
+                            background: '#080c18',
+                            color: '#fff'
+                        });
+                    });
+                }
+            });
+        }
+
+        // manageItemsDialog
+        function manageItemsDialog() {
+            playSoundEffect('click');
+            let rows = '<div class="space-y-2 max-h-64 overflow-y-auto no-scrollbar text-left text-xs mb-4">';
+            itemPool.forEach((item, index) => {
+                rows += `
+                    <div class="flex justify-between items-center bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                        <span class="truncate font-bold flex items-center gap-1.5" style="color:${item.color}">
+                            ${getItemImageHTML(item.img, 'w-6 h-6', 'text-xs')}
+                            <span class="truncate">${item.name} (${item.rate}%)</span>
+                        </span>
+                        <button onclick="window.removeItem(${index})" class="bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white transition px-2.5 py-1 rounded-lg cursor-pointer text-[10px]">ลบ</button>
+                    </div>`;
+            });
+            rows += '</div>';
+
+            Swal.fire({
+                title: 'จัดการรายการไอเทมในตู้',
+                html: `
+                    <div class="space-y-3 mb-5">
+                        <div class="bg-[#050711] p-4 rounded-2xl border border-slate-855 flex flex-col sm:flex-row gap-2 justify-between items-center">
+                            <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-csv text-[#ff5722] text-sm"></i> นำเข้าผ่านไฟล์ .CSV:
+                            </span>
+                            <div class="flex gap-2 w-full sm:w-auto">
+                                <button onclick="window.downloadCSVTemplate()" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-855 border border-slate-800/80 px-2.5 py-1.5 rounded-xl text-[10px] font-black text-slate-300 flex items-center justify-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-download text-[#ff5722]"></i> โหลดเทมเพลต
+                                </button>
+                                <label class="flex-1 sm:flex-none bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 px-2.5 py-1.5 rounded-xl text-[10px] font-black flex items-center justify-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-upload"></i> อัปโหลดไฟล์ CSV
+                                    <input type="file" id="csv-file-input" accept=".csv" class="hidden" onchange="window.importCSV(event)">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-left text-xs font-bold text-slate-400 mb-2.5">
+                        <i class="fa-solid fa-list-check mr-1 text-purple-400"></i> รายการเสบียงปัจจุบันในพูลสุ่ม:
+                    </div>
+                    ${rows}
+                `,
+                showCancelButton: false,
+                confirmButtonText: 'ปิดหน้าต่าง',
+                confirmButtonColor: '#ff5722',
+                background: '#080c18',
+                color: '#fff',
+                customClass: {
+                    popup: 'border border-slate-800 rounded-2xl max-w-lg',
+                }
+            });
+        }
+
+        // ลบรายการในตู้สุ่มวงล้อ
+        window.removeItem = function(index) {
+            itemPool.splice(index, 1);
+            Swal.close();
+            setTimeout(() => {
+                manageItemsDialog();
+            }, 150);
+        };
+
+        // รีเซ็ตล้างสถิติทั่วไประดับระบบ
+        function resetSystem() {
+            playSoundEffect('click');
+            stats = { total: 0, SSR: 0, SR: 0, RARE: 0, UNCOMMON: 0, COMMON: 0 };
+            gatheredItems = [];
+            updateUIStats();
+            updateInventoryUI();
+            initRoulette();
+        }
+
+        // ผูกตัวแปรเข้ากับ Window Global สำหรับการควบคุมใน Inline DOM
+        window.navigate = navigate;
+        window.adjustRollCount = adjustRollCount;
+        window.validateRollCount = validateRollCount;
+        window.startGacha = startGacha;
+        window.resetSystem = resetSystem;
+        window.toggleSoundSystem = toggleSoundSystem;
+        window.manageItemsDialog = manageItemsDialog;
+        window.showSettingsDialog = showSettingsDialog;
+        window.copyInventory = copyInventory;
+        window.sendToDiscord = sendToDiscord;
+        window.updateInventoryUI = updateInventoryUI;
+        window.downloadCSVTemplate = downloadCSVTemplate;
+        window.importCSV = importCSV;
+        window.importFromGoogleSheetsFromSettings = importFromGoogleSheetsFromSettings;
+
+        // เริ่มต้นการประมวลผลและดึงข้อมูลออโต้จาก Google Sheets ทันทีเมื่อหน้าเว็บโหลดเสร็จสิ้น
+        window.onload = function() {
+            autoLoadFromGoogleSheets();
+        };
+
+    </script>
+</body>
+</html>
