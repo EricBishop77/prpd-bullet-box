@@ -1267,10 +1267,10 @@
                     }).join('\n');
 
                     const payload = {
-                        content: discordUid ? `<@${discordUid}>` : "", // Mention tag ตัวตนผู้ใช้งานภายนอก Embed
+                        content: discordUid ? `<@${discordUid}>`ทำการสุ่ม Bullet Box : "", // Mention tag ตัวตนผู้ใช้งานภายนอก Embed
                         embeds: [{
-                            title: "📋 สรุปรายการสุ่มเสบียง • PRACHARUK BULLET BOX 🎖️",
-                            description: `${discordUid ? `**ผู้รับรางวัล:** <@${discordUid}>\n` : ''}**เจ้าหน้าที่:** คณะปฏิบัติการตำรวจประชารักษ์\n**ได้รับไอเทมทั้งหมด:** ${gatheredItems.length} ชิ้น\n\n**รายการสุ่ม (จัดกลุ่มรวมรายการซ้ำสะสม):**\n${itemsMarkdownString}`,
+                            title: "📋 สรุปรายการสุ่ม PRACHARUK BULLET BOX 🎖️",
+                            description: `${discordUid ? `**ผู้รับรางวัล:** <@${discordUid}>\n` : ''}\n**ได้รับทั้งหมด:** ${gatheredItems.length} ชิ้น\n\n**รายการสุ่ม :**\n${itemsMarkdownString}`,
                             color: 16733986, // สีแบรนด์ประชารักษ์
                             footer: {
                                 text: `รอบสุ่มนี้: ${lastRollCount} ครั้ง | รวมสะสม: ${gatheredItems.length} ครั้ง`
