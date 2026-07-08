@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PRACHARUK BULLET BOX</title>
+    <title>PRACHARUK BULLET BOX - ULTIMATE GACHA ENGINE</title>
     <!-- เพิ่มเว็บ Favicon ด้วยโลโก้ตำรวจประชารักษ์เพื่อความพรีเมียม -->
     <link rel="icon" type="image/png" href="https://img1.pic.in.th/images/-11db3794d8a15ef54e.png">
+    
     <!-- Tailwind CSS Standard CDN for maximum stability -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- SweetAlert2 CDN -->
@@ -133,7 +134,7 @@
                             <div class="w-7 h-7 rounded-lg bg-[#ff5722]/10 border border-[#ff5722]/30 flex items-center justify-center shrink-0">
                                 <i class="fa-solid fa-box-open text-[#ff5722] text-xs"></i>
                             </div>
-                            <span class="font-medium text-slate-200 text-xs md:text-sm">ราคาสุ่ม กล่องละ 1 ล้าน (สุ่มครบ 10 กล่อง แถม 1 กล่อง)</span>
+                            <span class="font-medium text-slate-200 text-xs md:text-sm">ราคาสุ่ม กล่องละ 1 ล้าน (10 แถม 1)</span>
                         </div>
                         <div class="flex items-center gap-3">
                             <div class="w-7 h-7 rounded-lg bg-[#ff9800]/10 border border-[#ff9800]/30 flex items-center justify-center shrink-0">
@@ -177,7 +178,7 @@
                     <p class="text-xs text-slate-400 font-bold uppercase tracking-widest">PRACHARUK Bullet Box วันที่ 7 เดือน 7 ย้ำ 7.7</p>
                 </div>
                 
-                <!-- Quick Settings Button (นำปุ่มอัตราสุ่มออกตามคำสั่ง) -->
+                <!-- Quick Settings Button -->
                 <div class="flex flex-wrap gap-2 text-xs font-bold">
                     <button id="toggle-sound" onclick="toggleSoundSystem()" class="bg-slate-900 hover:bg-slate-800 px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer border border-slate-800 text-slate-300">
                         <i id="sound-icon" class="fa-solid fa-volume-high text-[#ff5722]"></i> <span id="sound-text">เปิดเสียงระเบิด</span>
@@ -375,7 +376,7 @@
         // ลิงก์ Google Sheet สำหรับดึงข้อมูลสดเมื่อเริ่มต้นหน้าเว็บ (ย้ายการตั้งค่าไปที่เมนูตั้งค่า)
         let googleSheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQDVU_KE1i99UCVcdGs4fAA8rDfrYkAYC7ijQ3jQ6mx3mdEcrtklLrG8YXh1x6Cal8skj-24RI5CFg1/pub?output=csv";
         
-        // ลิงก์ Discord Webhook ในการตั้งค่า (เพื่อไม่ต้องคอยป้อนลิงก์ทุกครั้งเวลากดส่งในคลัง)
+        // ลิงก์ Discord Webhook ในการตั้งค่า (ป้อนถาวรในแท็บตั้งค่าเพื่อส่งผลในคลิกเดียว)
         let discordWebhookUrl = "";
 
         // พูลไอเทมกระสุนและของรางวัลเริ่มต้น (เป็นค่าสำรองกรณีโหลดจาก Google Sheet ไม่ผ่าน)
@@ -391,12 +392,15 @@
         let stats = { total: 0, SSR: 0, SR: 0, RARE: 0, UNCOMMON: 0, COMMON: 0 };
         let gatheredItems = [];
         let isRolling = false;
+        
+        // ตัวแปรเก็บจำนวนที่กดสุ่มในคลิกล่าสุด (รอบสุ่มนี้)
+        let lastRollCount = 0; 
 
         const container = document.getElementById('roulette-container');
         const wrapper = document.getElementById('roulette-wrapper');
 
-        // เชื่อมต่อ Web Audio API Synthesizer (สำหรับเสียงเอฟเฟกต์)
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        // ตัวแปร AudioContext แบบขี้เกียจ (Lazy Init เพื่อความปลอดภัยจาก Sandbox/iFrame)
+        let audioCtx = null;
         let soundEnabled = true;
 
         // ฟังก์ชันตรวจสอบและควบคุมการกรอกจำนวนสุ่มด้วยการพิมพ์เอง
@@ -793,10 +797,18 @@
             });
         }
 
-        // playSoundEffect
+        // playSoundEffect (Lazy initialization to prevent compile blocks in iframe sandboxes)
         function playSoundEffect(type) {
             if (!soundEnabled) return;
             try {
+                if (!audioCtx) {
+                    const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtxClass) {
+                        audioCtx = new AudioCtxClass();
+                    }
+                }
+                if (!audioCtx) return; 
+
                 if (audioCtx.state === 'suspended') {
                     audioCtx.resume();
                 }
@@ -955,6 +967,9 @@
             }
             let finalWinner = currentResults[currentResults.length - 1];
 
+            // บันทึกจำนวนผลการสุ่มล่าสุดสำหรับ "รอบสุ่มนี้"
+            lastRollCount = currentResults.length; 
+
             if (skipAnim) {
                 processResults(currentResults);
                 showRewardPopup(count, currentResults);
@@ -1094,7 +1109,7 @@
             }
         }
 
-        // updateInventoryUI
+        // แสดงผลรายการในคลังสะสม
         function updateInventoryUI() {
             const invList = document.getElementById('inventory-list');
             const searchVal = document.getElementById('search-inventory').value.toLowerCase();
@@ -1121,14 +1136,14 @@
             `).join('');
         }
 
-        // copyInventory
+        // คัดลอกรหัสไอเทมทั้งหมดและรวมรายการที่ซ้ำกัน
         function copyInventory() {
             playSoundEffect('click');
             if (gatheredItems.length === 0) return;
             
             const itemPoolNameMap = {};
             gatheredItems.forEach(item => {
-                const key = `[${item.badge}] ${item.name}`;
+                const key = "[" + item.badge + "] " + item.name;
                 itemPoolNameMap[key] = (itemPoolNameMap[key] || 0) + 1;
             });
             
@@ -1155,7 +1170,7 @@
             });
         }
 
-        // sendToDiscord
+        // ส่งข้อมูลประวัติสปินไปยัง Discord Webhook (เปิดกล่องยืนยันพร้อมกรอก DISCORD USER ID ตาม Mockup)
         function sendToDiscord() {
             playSoundEffect('click');
             if (gatheredItems.length === 0) {
@@ -1189,45 +1204,86 @@
                 return;
             }
 
+            // 1. จัดทำโครงสร้างการรวมรายการไอเทมสะสมที่จะถูกส่งเพื่อนำไปแสดงบน Pop-up และ Markdown
+            const itemCounts = {};
+            gatheredItems.forEach(item => {
+                const key = JSON.stringify({ name: item.name, badge: item.badge });
+                itemCounts[key] = (itemCounts[key] || 0) + 1;
+            });
+
+            // สร้าง HTML สำหรับแสดงผลสรายการในกล่องพรีวิว
+            const bulletPointsHTML = Object.entries(itemCounts).map(([itemKeyJson, count]) => {
+                const { name, badge } = JSON.parse(itemKeyJson);
+                return `• ${name} (${badge}) x${count}`;
+            }).join('<br>');
+
+            // 2. แสดงหน้าต่างยืนยันการตรวจสอบรายการพร้อมให้กรอก Discord User ID ตามที่ระบุใน Mockup
             Swal.fire({
-                title: 'ยืนยันการส่งสรุปไปยัง Discord',
-                text: `คุณต้องการส่งรายงานรายการสุ่มเสบียงรวมจำนวน ${gatheredItems.length} ชิ้น ไปยังช่องดิสคอร์ดปลายทางใช่หรือไม่?`,
-                icon: 'question',
+                title: 'ตรวจสอบรายการส่ง Discord',
+                html: `
+                    <div class="text-left text-xs font-semibold text-slate-400 mb-2">รายการที่จะส่ง:</div>
+                    <div class="bg-[#050711] border border-slate-800 rounded-xl p-4 font-mono text-[11px] text-slate-300 max-h-48 overflow-y-auto no-scrollbar mb-4 text-left leading-relaxed">
+                        ${bulletPointsHTML}
+                    </div>
+                    <div class="text-left text-xs font-semibold text-slate-400 mb-2">DISCORD USER ID (ไม่บังคับ)</div>
+                    <input id="swal-discord-uid" type="text" placeholder="เช่น 123456789..." class="w-full bg-[#050711] border border-slate-800 text-slate-200 text-xs rounded-xl p-3 focus:outline-none focus:border-[#ff5722] mb-1 font-mono">
+                    <p class="text-[9px] text-slate-500 text-left leading-relaxed">* กรอกเลขอ้างอิงดิสคอร์ด เช่น 181057404172533760 เพื่อให้ระบบทำการ Mention Tag หาตัวละครนั้นใน Discord ทันทีเมื่อส่งรายงานสำเร็จ</p>
+                `,
                 showCancelButton: true,
-                confirmButtonText: 'ส่งออกทันที',
+                confirmButtonText: 'ส่งไป Discord',
                 cancelButtonText: 'ยกเลิก',
-                confirmButtonColor: '#5865f2',
+                confirmButtonColor: '#5865f2', // สีม่วงดิสคอร์ด
+                cancelButtonColor: '#4b5563', // สีเทา
                 background: '#080c18',
-                color: '#fff'
+                color: '#fff',
+                customClass: {
+                    popup: 'border border-slate-800 rounded-2xl max-w-lg',
+                },
+                preConfirm: () => {
+                    const uidInput = document.getElementById('swal-discord-uid');
+                    return uidInput ? uidInput.value.trim() : '';
+                }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    const itemPoolNameMap = {};
-                    gatheredItems.forEach(item => {
-                        const key = `[${item.badge}] \`${item.name}\``;
-                        itemPoolNameMap[key] = (itemPoolNameMap[key] || 0) + 1;
-                    });
+                    const discordUid = result.value;
                     
-                    const itemsString = Object.entries(itemPoolNameMap).map(([itemText, count], idx) => {
-                        return `> **${idx + 1}.** ${itemText}${count > 1 ? ` **x${count}**` : ''}`;
+                    // แปลงรายการสะสมทั้งหมดเป็น Markdown ข้อความส่ง Discord
+                    const itemsMarkdownString = Object.entries(itemCounts).map(([itemKeyJson, count], idx) => {
+                        const { name, badge } = JSON.parse(itemKeyJson);
+                        return `> **${idx + 1}.** [${badge}] \`${name}\` ${count > 1 ? `**x${count}**` : ''}`;
                     }).join('\n');
-                    
+
                     const payload = {
+                        content: discordUid ? `<@${discordUid}> ทำการสุ่ม Bullet Box` : "", // Mention tag ตัวตนผู้ใช้งานภายนอก Embed
                         embeds: [{
-                            title: "📋 สรุปรายการสุ่มเสบียง • PRACHARUK BULLET BOX 🎖️",
-                            description: `**เจ้าหน้าที่:** คณะปฏิบัติการตำรวจประชารักษ์\n**ได้รับไอเทมทั้งหมด:** ${gatheredItems.length} ชิ้น\n\n**รายการสุ่ม (จัดกลุ่มรวมรายการซ้ำ):**\n${itemsString}`,
-                            color: 16733986,
+                            title: "📋 สรุปผลสุ่ม Bullet Box",
+                            description: `${discordUid ? `**ผู้สุ่ม:** <@${discordUid}>\n` : ''}\n**ได้รับไอเทมทั้งหมด:** ${gatheredItems.length} ชิ้น\n\n**รายการสิ่งของ:**\n${itemsMarkdownString}`,
+                            color: 16733986, // สีแบรนด์ประชารักษ์
                             footer: {
-                                text: "ระบบบริการข้อมูลอัตโนมัติ • PRACHARUK POLICE SYSTEM"
+                                text: `รอบสุ่มนี้: ${lastRollCount} ครั้ง | รวมสะสม: ${gatheredItems.length} ครั้ง`
                             },
                             timestamp: new Date().toISOString()
                         }]
                     };
 
+                    // แสดงสถิติการกำลังประมวลผลจัดส่ง
+                    Swal.fire({
+                        title: 'กำลังส่งข้อมูล...',
+                        html: 'ระบบกำลังดำเนินการจัดส่งสรุปผลเสบียงไปยัง Discord Webhook',
+                        allowOutsideClick: false,
+                        background: '#080c18',
+                        color: '#fff',
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
                     fetch(discordWebhookUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
-                    }).then(() => {
+                    }).then((res) => {
+                        if (!res.ok) throw new Error("Webhook Error");
                         Swal.fire({
                             icon: 'success',
                             title: 'ส่งสรุปผลสำเร็จ!',
@@ -1315,6 +1371,7 @@
             playSoundEffect('click');
             stats = { total: 0, SSR: 0, SR: 0, RARE: 0, UNCOMMON: 0, COMMON: 0 };
             gatheredItems = [];
+            lastRollCount = 0; // รีเซ็ตรอบสุ่มคลิกล่าสุดด้วยเมื่อเปลี่ยนคิวผู้เล่นใหม่
             updateUIStats();
             updateInventoryUI();
             initRoulette();
